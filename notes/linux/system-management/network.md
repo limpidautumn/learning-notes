@@ -119,7 +119,7 @@ TODO.
 
 [iptables project - netfilter](https://www.netfilter.org/projects/iptables/index.html)
 
-[iptables(8) - Linux manual page](https://man7.org/linux/man-pages/man8/iptables.8.html)
+[iptables(8) - Linux manual page](https://man7.org/linux/man-pages/man8/iptables.8.html) | [iptables-extensions(8) - Linux manual page](https://man7.org/linux/man-pages/man8/iptables-extensions.8.html)
 
 用于 IPv4 / IPv6 数据包过滤和 NAT 的管理工具。
 
@@ -184,7 +184,7 @@ iptables [-t table] -A chain rule-specification
 iptables [-t table] -I chain [rulenum] rule-specification
 
 # 删除规则
-iptables [-t table] -D chain rule-specification
+iptables [-t table] -D chain rule-specification  # 只删一条
 iptables [-t table] -D chain rulenum
 
 # 替换指定编号的规则
@@ -201,8 +201,10 @@ Linux 5.6
 
 [Quick Start - WireGuard](https://www.wireguard.com/quickstart/)
 
+[wg(8) - Linux manual page](https://man7.org/linux/man-pages/man8/wg.8.html)
+
 ```bash
 sudo apt update && sudo apt install -y wireguard
 ```
 
-TODO.
+感觉有些困难，稍后学。

@@ -1,6 +1,6 @@
 # Debian
 
-## 系统配置
+## APT
 
 ### 下载源
 
@@ -59,19 +59,19 @@ sudo vim /etc/apt/sources.list.d/debian.sources
 
 ```text
 Types: deb
-URIs: https://mirrors.ustc.edu.cn/debian/
+URIs: https://mirrors.ustc.edu.cn/debian
 Suites: trixie trixie-updates
 Components: main contrib non-free non-free-firmware
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 
 Types: deb
-URIs: https://mirrors.ustc.edu.cn/debian-security/
+URIs: https://mirrors.ustc.edu.cn/debian-security
 Suites: trixie-security
 Components: main contrib non-free non-free-firmware
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 ```
 
-## Debian Backports
+### Debian Backports
 
 [backports.debian.org](https://backports.debian.org/)
 
@@ -88,4 +88,51 @@ Suites: trixie-backports
 Components: main
 Enabled: yes
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+```
+
+若使用镜像, 将 `URIs` 字段的值替换为 `https://mirrors.ustc.edu.cn/debian` 即可。
+
+```bash
+sudo apt update
+```
+
+### APT 偏好
+
+[apt_preferences - Debian Manpages](https://manpages.debian.org/trixie/apt/apt_preferences.5.en.html)
+
+APT 偏好文件用于控制软件包版本的选择。比较复杂，下面只记常用的。
+
+优先级数字越大，优先级越高。默认优先级为：已安装版本 100，普通未安装版本 500；指定目标发行版后，其版本为 990。选择版本时取优先级最高者，同级取版本号更高者，仅当可用版本优先级超过 1000 时才允许降级。
+
+#### 偏好文件
+
+配置文件为 `/etc/apt/preferences`，以及 `/etc/apt/preferences.d/` 目录下的片段文件。
+
+偏好文件由一条或多条多行记录组成，记录之间用空行分隔。
+
+A. 特定形式:
+
+```text
+Package: <包名> [<包名> ...]
+Pin: <版本条件/仓库条件>
+Pin-Priority: <优先级数字>
+```
+
+B. 一般形式:
+
+```text
+Package: *
+Pin: <仓库条件>
+Pin-Priority: <优先级数字>
+```
+
+参数:
+- 包名: 二进制包名 `nginx`, 或源包名 `src:nginx`.
+- 版本条件: `version x.x.x`, 可用通配符.
+- 仓库条件: `release 字段=值`.
+
+源包会被展开成一组二进制包。查看源包会展开成什么：
+
+```bash
+apt list '?source-package(^nginx$)'
 ```
