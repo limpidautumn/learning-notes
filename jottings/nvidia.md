@@ -4,6 +4,8 @@
 
 [Driver Installation Guide - NVIDIA Corporation](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/pdf/Driver_Installation_Guide.pdf)
 
+NVIDIA 620.73.04 驱动有 1,194,995 行 / 856,319 代码行 / 41.91 MiB 需要编译的源代码 (未计头文件)。
+
 ## Debian
 
 [Debian - NVIDIA Driver Installation Guide](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/debian.html) | [Pre-installation Actions](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/pre-installation-actions.html)
