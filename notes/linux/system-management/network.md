@@ -127,6 +127,8 @@ TODO.
 
 表 (table) 指一个不具有特定语义的链容器；链 (chain) 指一个规则列表；规则 (rule) 指要在链内配置的动作。规则可以匹配一组数据包。每条规则都规定了对于匹配到的数据包要执行什么动作。“规则匹配成功后要执行的动作”被称为目标 (target)。目标可以是“跳转到同一个表中的用户自定义链 (user-defined chain)”。
 
+> iptables 是用户态管理工具，用来配置 Linux 内核 Netfilter 框架中的报文处理规则。Netfilter 是内核网络栈里的包处理框架，其配置是内核内存中的运行时状态，因此重启后规则默认不保留，需要额外持久化。
+
 #### 链 chain
 
 - 内置链 (built-in chain): 是数据包经过某 netfilter hook 时，该 hook 上按优先级被调用的表在此 hook 的入口链/遍历起点。内置链有 policy，通常为 ACCEPT 或 DROP；当数据包走到内置链末尾，或在内置链中命中 RETURN 时，由该 policy 决定数据包命运。

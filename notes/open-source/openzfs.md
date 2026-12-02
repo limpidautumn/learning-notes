@@ -157,7 +157,9 @@ ashift=ashift
 
 池扇区大小指数，即以 2 为底的幂，有效值为 9,...,16。默认自动检测。为获得最佳性能，池扇区大小应大于或等于底层磁盘的扇区大小。
 
-新硬盘扇区大小一般为 4 KiB，设置为 12 即可。
+较新的 SATA HDD 扇区大小一般为 4 KiB。NVMe SSD 主控只提供逻辑扇区大小，不暴露底层物理扇区。
+
+通常设置为 12 即可。
 
 ```bash
 lsblk -o NAME,SIZE,LOG-SEC,PHY-SEC,TYPE,MODEL  # 查看磁盘信息
@@ -207,6 +209,14 @@ Fletcher4 是 ZFS 内部轻量校验，不属于密码学哈希，最快且 CPU 
 off 禁用数据完整性检查，noparity 额外禁用奇偶校验，不推荐。
 
 sha512, skein, edonr 和 blake3 校验和算法需要在池上启用相应的特性。
+
+#### readonly
+
+readonly=on|off
+
+控制此数据集是否可被修改。
+
+默认值为 off。取值 on 和 off 分别 ro 和 rw 挂载选项。
 
 ### 命令: zpool-create
 

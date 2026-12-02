@@ -9,7 +9,7 @@ sudo cp /etc/default/grub{,.bak}  # 备份当前配置
 sudo vim /etc/default/grub
 ```
 
-GRUB Documentation - [6.1 Simple configuration handling](https://www.gnu.org/software/grub/manual/grub/grub.html#Simple-configuration)
+[6.1 Simple configuration handling - GRUB Documentation](https://www.gnu.org/software/grub/manual/grub/grub.html#Simple-configuration)
 
 ```bash
 # 'GRUB_DEFAULT'

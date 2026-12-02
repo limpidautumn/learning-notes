@@ -1,4 +1,4 @@
-# LXD
+# Canonical LXD
 
 [LXD - Canonical](https://canonical.com/lxd) | [canonical/lxd - GitHub](https://github.com/canonical/lxd)
 
@@ -32,6 +32,7 @@ sudo snap install lxd
 ```bash
 # 添加至用户组
 getent group lxd | grep -qwF "$USER" || sudo usermod -aG lxd "$USER"
+# You will need to log out and log back in again for the change to appear in a new terminal.
 ```
 
 ### 初始化
