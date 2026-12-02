@@ -16,6 +16,8 @@
 
 不建议在 Linux 系统使用 Root on ZFS。
 
+不建议将 swap 放置在 ZFS 中。
+
 ### Debian
 
 [Installation](https://openzfs.github.io/openzfs-docs/Getting%20Started/Debian/index.html#installation)
@@ -88,6 +90,24 @@ leaf-level vdev 可以是:
 
 vdev 不能任意嵌套，冗余 vdev (mirror, raidz, draid) 只能由磁盘或文件创建。(如果需要，可以使用逻辑块设备。生产环境不推荐。)
 
+### 数据集 Dataset
+
+[Datasets and Properties - OpenZFS](https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Datasets/Datasets%20and%20Properties.html)
+
+一个池 (pool) 是一堆空间，数据集 (dataset) 是这些空间被划分的方式。
+
+创建数据集的成本很低，推荐为每一个负载创建数据集。
+
+数据集有以下几种类型:
+- file system 文件系统 (默认): 一个 POSIX 文件系统，挂载到某个位置。
+- volume (zvol) 卷: 一个块设备，导出在 `/dev/zvol/<pool>/<name>` 下。
+- snapshot 快照: 某个文件系统或卷在某一时间点的只读副本。
+- bookmarks 书签: 不留存数据的标记，用于发送增量复制流。
+
+数据集按名称形成层级，属性沿层级继承。行为由属性控制。
+
+子数据集是独立的 ZFS 数据集，只有普通子目录/文件属于父数据集本身。
+
 ## 使用
 
 工具很多，参数很多。这里只记我用过的，剩下的去翻 [Man Pages](https://openzfs.github.io/openzfs-docs/man/index.html)。
@@ -95,6 +115,19 @@ vdev 不能任意嵌套，冗余 vdev (mirror, raidz, draid) 只能由磁盘或�
 ### vdev
 
 在命令行中，虚拟设备需逐个指定，并以空格分隔。通过 mirror 和 raidz 等关键字，可以明确区分不同设备组的边界。例如：`mirror sda sdb raidz1 sdc sdd sde`
+
+### ZFS 命名空间, ZFS Namespace
+
+指 ZFS 数据集的逻辑命名空间。
+
+ZFS 中的每个数据集都有一个唯一名称：按树状层级组织，用 `/` 分割。
+
+```text
+pool
+pool/home
+pool/home/alice
+pool/data
+```
 
 ### 挂载
 
@@ -108,11 +141,19 @@ ZFS 会自动创建所需目录，并在启动时自动挂载由它管理的文�
 
 mountpoint 属性继承，子文件系统位于子目录。
 
+[mount.zfs.8 - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/8/mount.zfs.8.html)
+
+> 若父数据集的目录下已有文件，则 ZFS 会拒绝在该目录上挂载子数据集。
+> 
+> 不过我没有找到出处。该行为在 [Oracle Solaris ZFS Administration Guide](https://docs.oracle.com/cd/E19253-01/819-5461/gamns/index.html) 及 [mount.zfs.8 (openzfs-docs v0.8)](https://openzfs.github.io/openzfs-docs/man/v0.8/8/mount.zfs.8.html) 中被描述过。
+
 ### 池属性
 
 [zpoolprops.7 - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/7/zpoolprops.7.html)
 
 #### ashift
+
+ashift=ashift
 
 池扇区大小指数，即以 2 为底的幂，有效值为 9,...,16。默认自动检测。为获得最佳性能，池扇区大小应大于或等于底层磁盘的扇区大小。
 
@@ -120,20 +161,52 @@ mountpoint 属性继承，子文件系统位于子目录。
 
 ```bash
 lsblk -o NAME,SIZE,LOG-SEC,PHY-SEC,TYPE,MODEL  # 查看磁盘信息
-# 如果磁盘谎报，这条命令也没办法。联网搜索确认。
+# 如果磁盘谎报，这条命令也没办法 (需要你自己知道)
 ```
 
-### 文件系统属性
+### 数据集属性
 
 [zfsprops.7 - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/7/zfsprops.7.html)
 
 #### compression
+
+compression=on|off|gzip|gzip-N|lz4|lzjb|zle|zstd|zstd-N|zstd-fast|zstd-fast-N
 
 控制用于此数据集的压缩算法。
 
 默认为 lzjb。若 lz4_compress 启用，则默认为 lz4。
 
 一般用 lz4，此外还有 gzip-9, zstd-19 等可供选择。
+
+#### atime
+
+atime=on|off
+
+控制文件被读取时是否更新其访问时间。
+
+默认值为 on。取值 on 和 off 分别等价于 atime 和 noatime 挂载选项。
+
+#### relatime
+
+relatime=on|off
+
+控制当 atime=on 时访问时间的更新方式。仅当先前的访问时间早于当前的修改时间或变更时间，或者现有访问时间在过去 24 小时内尚未被更新时，才会更新访问时间。
+
+默认值为 on。取值 on 和 off 分别等价于 relatime 和 norelatime 挂载选项。
+
+#### checksum
+
+on|off|fletcher2|fletcher4|sha256|noparity|sha512|skein|edonr|blake3
+
+控制用于验证数据完整性的校验和算法。
+
+默认值为 on：选择最合适的 (当前为 fletcher4)。
+
+Fletcher4 是 ZFS 内部轻量校验，不属于密码学哈希，最快且 CPU 开销最低；SHA-256 兼容性最好；Skein 和 Edon-R 是 SHA-3 历史候选；BLAKE3 较新。
+
+off 禁用数据完整性检查，noparity 额外禁用奇偶校验，不推荐。
+
+sha512, skein, edonr 和 blake3 校验和算法需要在池上启用相应的特性。
 
 ### 命令: zpool-create
 
@@ -159,4 +232,95 @@ sudo zpool create [<options>...] <mypool> <vdevs>...
 
 ```bash
 sudo zpool add <mypool> <vdevs>...
+```
+
+### 命令: zpool-list, zpool-get, zpool-set
+
+[zpool-list - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/8/zpool-list.8.html)
+
+```bash
+zpool list  # 查看所有存储池
+```
+
+[zpool-get - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/8/zpool-get.8.html)
+
+查看 / 编辑存储池属性
+
+```bash
+zpool get all|<property> <pool>
+sudo zpool set <property>=<value> <pool>
+```
+
+### 命令: zfs-create
+
+创建数据集。
+
+```bash
+sudo zfs create [-o <property>=<value>]... <filesystem>  # 创建 ZFS 文件系统
+sudo zfs create [-b blocksize] [-o <property>=<value>]... -V <size> <volume>  # 创建指定大小的卷
+```
+
+文件系统：如果文件系统本身及全部父数据集均未显式配置挂载点，文件系统会默认挂载至 `/<filesystem>`，其中 `<filesystem>` 为 ZFS 命名空间中文件系统的名称。本质继承父数据集的挂载点，并将新名称拼到父挂载点后面。
+
+卷：会挂载至 `/dev/zvol/<volume>`，其中 `<volume>` 为 ZFS 命名空间中卷的名称。
+
+### 命令: zfs-list, zfs-set, zfs-get
+
+[zfs-list.8 - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/8/zfs-list.8.html)
+
+```bash
+zfs list  # 列出所有文件系统和卷 (不显式快照和书签)
+zfs list -t all  # 列出所有数据集
+zfs list -r -t all <filesystem>  # 递归列出子数据集
+```
+
+[zfs-set.8 - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/8/zfs-set.8.html)
+
+查看 / 编辑数据集属性。
+
+```bash
+zfs get all|<property> [<filesystem>|<volume>|<snapshot>|<bookmark>]...
+sudo zfs set <property>=<value> <filesystem>|<volume>|<snapshot>...
+```
+
+### 命令: zfs-snapshot
+
+[zfs-snapshot.8 - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/8/zfs-snapshot.8.html)
+
+```bash
+sudo zfs snapshot <filesystem>|<volume>@<snapname>  # 创建快照
+sudo zfs snapshot -r <filesystem>|<volume>@<snapname>  # 递归对子数据集创建快照
+```
+
+### 命令: zfs-destroy
+
+[zfs-destroy.8 - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/8/zfs-destroy.8.html)
+
+用于删除 ZFS 数据集 (文件系统, 卷, 快照, 书签)。
+
+```bash
+sudo zfs destroy <dataset>  # 删除数据集
+sudo zfs destroy -n -v <dataset>  # dry-run, 确认影响范围
+
+# 删除文件系统或卷, 同时移除快照和书签
+sudo zfs destroy <filesystem>|<volume>
+
+# 递归删除子数据集
+sudo zfs destroy -r <filesystem>|<volume>
+
+# 删除快照
+sudo zfs destroy <filesystem>|<volume>@<snap>
+
+# 单独删除 snap1, snap2 快照
+# 另外按创建时间顺序，删除 snap3 到 snap5 范围的快照
+sudo zfs destroy <filesystem>|<volume>@snap1,snap2,snap3%snap5
+
+# 递归删除子数据集的快照
+sudo zfs destroy -r <filesystem>|<volume>@<snap>
+
+# 删除 snap3 以及更旧的快照
+sudo zfs destroy <filesystem>|<volume>@%snap3
+
+# 删除书签
+sudo zfs destroy <filesystem>|<volume>@<bookmark>
 ```
