@@ -34,6 +34,13 @@ deactivate # 退出当前激活的虚拟环境
 uv run python my_script.py
 ```
 
+### 清理缓存
+
+```bash
+uv cache dir  # 查看缓存目录位置
+uv cache clean  # 清理全部缓存
+```
+
 ### 配置
 
 [Configuration files - uv](https://docs.astral.sh/uv/concepts/configuration-files/)

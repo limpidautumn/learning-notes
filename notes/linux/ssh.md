@@ -10,6 +10,20 @@ ssh-copy-id -i ~/.ssh/id_xxx.pub [user@]host[:port]
 sudo sshd -T # 生效的规则
 ```
 
+## 安装
+
+```bash
+# 看 sshd 是否正在运行
+sudo systemctl status ssh
+# 没有? 恭喜, 刚才白忙活了.
+```
+
+### Debian / Ubuntu
+
+```bash
+sudo apt update && sudo apt install -y openssh-server
+```
+
 ## 用法
 
 ### ssh 客户端配置文件

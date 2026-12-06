@@ -58,24 +58,11 @@ NO_PROXY=internal.example.com
 
 ## 插件
 
-```bash
-# dsh-tui
-npm install -g @deepseek-harness-tui/dsh-tui
-# usage: dsh-tui
-
-# dsh-market / awesome-dsh-plugin
-dsh plugin --profile web add dshmarket
-
-# --- Information Visualization ---
-
-# dsh-context from dsh-market by bowenliang123
-# dsh-archive-manager from dsh-market by MichengAI
-
-# --- Personalization ---
-
-# DeepSeek-Balance-Whale-Widget from dsh-market by MeteorNOX
-
-```
+- dshmarket - [GitHub](https://github.com/dsh-market/dsh-market) | [npm](https://www.npmjs.com/package/dshmarket) | [dshmarket](https://dshmarket.com/)
+- dsh-context - [GitHub](https://github.com/bowenliang123/dsh-context) | [npm](https://www.npmjs.com/package/dsh-context)
+- dsh-archive-manager
+- dsh-whale-widget - [GitHub](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget) | [npm](https://www.npmjs.com/package/dsh-whale-widget)
+- ~~dsh-openrouter-providers - [GitHub](https://github.com/MoRanYue/dsh-openrouter-providers) | [npm](https://www.npmjs.com/package/dsh-openrouter-providers)~~
 
 ## 杂项
 ### API Key 验证 (DeepSeek)

@@ -1,6 +1,8 @@
 # OpenZFS
 
-[OpenZFS Documentation](https://openzfs.github.io/openzfs-docs/index.html)
+[openzfs/zfs - GitHub](https://github.com/openzfs/zfs)
+
+[OpenZFS Documentation](https://openzfs.github.io/openzfs-docs/index.html) | [openzfs/openzfs-docs - GitHub](https://github.com/openzfs/openzfs-docs)
 
 ## Linux
 
@@ -111,6 +113,32 @@ vdev 不能任意嵌套，冗余 vdev (mirror, raidz, draid) 只能由磁盘或�
 ## 使用
 
 工具很多，参数很多。这里只记我用过的，剩下的去翻 [Man Pages](https://openzfs.github.io/openzfs-docs/man/index.html)。
+
+### 写在前面
+
+**vdev 需要用标识符指定 (★ 非常重要)**
+
+[Selecting /dev/ names when creating a pool (Linux) - Community FAQ - OpenZFS](https://openzfs.github.io/openzfs-docs/Project%20and%20Community/FAQ.html#selecting-dev-names-when-creating-a-pool-linux)
+
+[openzfs/zfs Issue #18388 - GitHub](https://github.com/openzfs/zfs/issues/18388)
+
+若使用整个块设备作为 vdev，请使用 `/dev/disk/by-id/` 中的标识符引入；若使用已有的某个分区作为 vdev，请使用 `/dev/disk/by-partuuid/` 中的标识符引入，并记好所属设备。不要使用系统内核分配的块设备名称：它们依赖系统启动时设备探测完成的顺序。
+
+> 对于配置好的 pool，按新路径重新导入：
+> 
+> ```bash
+> zpool status -P <pool>  # 查看当前设备路径
+> sudo zpool export <pool>  # 卸载所有数据集, 导出池
+> 
+> # 如果 vdev 里只有整盘, 最好了. 指定 by-id 目录, 重新导入:
+> sudo zpool import -d /dev/disk/by-id <pool>
+> # 如果只有分区, 指定 by-partuuid 目录, 重新导入:
+> sudo zpool import -d /dev/disk/by-partuuid <pool>
+> # 如果又有整盘又有分区, 那么你是个人物. 注意顺序:
+> sudo zpool import -d /dev/disk/by-partuuid -d /dev/disk/by-id <pool>
+> 
+> zpool status -P POOL  # 验证设备路径
+> ```
 
 ### vdev
 

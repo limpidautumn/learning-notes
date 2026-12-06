@@ -25,3 +25,7 @@ sudo apt install iftop
 
 sudo iftop  # 按连接显示实时带宽
 ```
+
+## 其他
+
+**Filelight**: KDE 生态的图形化磁盘分析工具。

@@ -199,14 +199,8 @@ iptables [-t table] -X [chain]  # 删除空链
 
 ## WireGuard
 
-Linux 5.6
-
 [Quick Start - WireGuard](https://www.wireguard.com/quickstart/)
 
-[wg(8) - Linux manual page](https://man7.org/linux/man-pages/man8/wg.8.html)
+[wg(8) - Linux manual page](https://man7.org/linux/man-pages/man8/wg.8.html) | [wg.8 - wireguard-tools man](https://git.zx2c4.com/wireguard-tools/about/src/man/wg.8)
 
-```bash
-sudo apt update && sudo apt install -y wireguard
-```
-
-感觉有些困难，稍后学。
+WireGuard 是一种基于 UDP 的现代虚拟专用网 (VPN) 协议及其开源实现。配置简洁，性能高。WireGuard 工作在网络层 (OSI 第 3 层)，封装和转发 IP 数据包。它于 Linux 5.6 进入内核。

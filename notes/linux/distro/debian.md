@@ -71,6 +71,13 @@ Components: main contrib non-free non-free-firmware
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 ```
 
+### 清理
+
+```bash
+sudo apt clean  # 清空 /var/cache/apt/archives/ 下的软件包缓存
+sudo apt autoremove --purge  # 清理不再需要的依赖
+```
+
 ### Debian Backports
 
 [backports.debian.org](https://backports.debian.org/)
