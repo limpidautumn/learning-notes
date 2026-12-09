@@ -2,11 +2,13 @@
 
 正在施工……
 
-## 准备
+## 想法
 
-准备一个 SOCKS5 代理，需要确保域名由远端代理解析。下文假设其运行在 127.0.0.1:7890。
+Claude Code, CodeX, Google Antigravity...
 
-<!-- TODO -->
+使用 LXD 容器承载一个透明 PROXY。
+
+<!-- 为什么不直接在宿主机上配置路由规则？ -->
 
 ## 原理
 
@@ -22,7 +24,35 @@ DNS
 
 ~~将网络策略与 gost 主进程解耦，写成单独的 unit，放在网络配置之前执行。~~
 
+## 准备
+
+准备一个 SOCKS5 代理，需要确保域名由远端代理解析。下文假设其运行在 127.0.0.1:7890。
+
+宿主机安装 Canonical LXD
+
+<!-- TODO -->
+
 ## 网桥配置
+
+创建网桥 lxdbr0：开启 ipv4，关闭 ipv6。
+
+```yaml
+name: lxdbr0
+type: bridge
+config:
+  ipv4.address: auto
+  ipv6.address: none
+```
+
+创建网桥 lxdbr1：关闭 ipv4 和 ipv6，确保宿主机没有 IP 地址。
+
+```yaml
+name: lxdbr1
+type: bridge
+config:
+  ipv4.address: none
+  ipv6.address: none
+```
 
 ## proxy 容器配置
 
@@ -53,8 +83,11 @@ devices:
 config: {}
 ```
 
-```bash
-lxc exec proxy-e7b79d02 -- bash  # 进入容器
+进入容器：
+
+```console
+user@host:~$ lxc exec proxy-e7b79d02 -- bash
+root@proxy-e7b79d02:~# 
 ```
 
 ### 前置条件
@@ -336,12 +369,50 @@ root@proxy-e7b79d02:~#
 
 ### 创建容器
 
-- 名称: claude-b97bdf01
-- 网卡 eth0: lxdbr1, IP 10.124.41.165 (稍后配置)
+- 名称: agent-f0f3d9a7
+- 网卡 eth0: lxdbr1, IP 10.124.41.57 (稍后配置)
 
-其余随意
+其余随意。
+
+<details>
+<summary>示例配置</summary><p></p>
+
+以 Debian trixie (default) 容器镜像为例
+
+```yaml
+name: agent-f0f3d9a7
+type: container
+profiles:
+  - default
+source:
+  type: image
+  certificate: ''
+  fingerprint: 3a946b7aa4c7bbac9be6c4cedb94dff9b066398ad0b9f1cfd385553e21ec7816
+  allow_inconsistent: false
+devices:
+  eth0:
+    type: nic
+    network: lxdbr1
+config: {}
+```
+
+</details><p></p>
+
+进入容器：
+
+```console
+user@host~$ lxc exec agent-f0f3d9a7 -- bash
+root@agent-f0f3d9a7:~# 
+```
+
+容器出口只允许 TCP 连接，且全量走远端代理。没有 UDP, IMCP 等，DNS 解析需要费些心思。
 
 ### 配置静态 IP 地址
+
+配置静态 IP 地址为 10.124.41.57/24，网关 10.124.41.1，不配置 DNS 服务器。
+
+<details>
+<summary>networkd 示例</summary><p></p>
 
 ```console
 # systemctl is-active systemd-networkd  # 确认是 networkd 在管理网络
@@ -355,9 +426,99 @@ active
 Name=eth0
 
 [Network]
-Address=10.124.41.165/24
+Address=10.124.41.57/24
 Gateway=10.124.41.1
-DNS=1.1.1.1
+```
+
+```console
+# networkctl reload  # 应用配置
+```
+
+</details><p></p>
+
+### IPv6
+
+已经从外面挡掉了。如果觉得乱或者不希望回退，可以手动关闭。
+
+<details>
+<summary>方法</summary><p></p>
+
+写 `/etc/sysctl.d/99-disable-ipv6.conf`：
+
+```ini
+net.ipv6.conf.all.disable_ipv6 = 1
+net.ipv6.conf.default.disable_ipv6 = 1
+```
+
+应用配置：
+
+```console
+# sysctl --system
+```
+
+</details><p></p>
+
+### TCP + TLS 测试
+
+```console
+# timeout 10 openssl s_client -connect 1.1.1.1:443 -servername one.one.one.one -brief </dev/null
+...
+Verification: OK
+```
+
+### 配置 DNS
+
+建议使用 DoT (DNS-over-TLS)。
+
+> DoT 容易被运营商封锁。这需要你的远端是干净的。
+
+下面以 systemd-resolved 为例，配置 DoT。
+
+先确认 systemd-resolved 接管 DNS 查询：
+
+```console
+# readlink -f /etc/resolv.conf  # 确认 DNS 查询发给本地 stub
+/run/systemd/resolve/stub-resolv.conf
+# systemctl is-active systemd-resolved  # 确认 resolved 正在运行
+active
+```
+
+配置 DoT：
+
+```console
+# mkdir -p /etc/systemd/resolved.conf.d
+# vim /etc/systemd/resolved.conf.d/99-dot.conf  # 写配置文件
+```
+
+```ini
+[Resolve]
+DNS=1.1.1.1#one.one.one.one  # Not a comment
+DNSOverTLS=yes
+Domains=~.
+```
+
+应用：
+
+```console
+# systemctl restart systemd-resolved && resolvectl flush-caches
+# resolvectl status  # 查看 resolved 状态
+...
+# resolvectl query one.one.one.one  # 测试 DNS 解析
+one.one.one.one: 1.1.1.1
+...
+```
+
+### 检查网络环境
+
+```console
+# curl -4 ipinfo.io; echo  # 查看出口 IPv4
+# curl -6 ipinfo.io; echo  # 查看出口 IPv6
+# curl -sS -o /dev/null -w '%{http_code}\n' https://www.google.com/  # 检查 HTTPS 连通性
+200
+
+# dig +short whoami.akamai.net  # 记下结果
+x.x.x.x
+# curl -4 -sS https://ipinfo.io/x.x.x.x/json; echo  # 填进去, 初步检查 DNS 泄漏
 ```
 
 <!-- TODO -->
