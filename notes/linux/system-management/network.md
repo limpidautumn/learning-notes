@@ -9,6 +9,7 @@
 - 目标网卡是 `eth0`
 - 所在网段是 `192.168.1.0/24`
 - 网关是 `192.168.1.1`
+- 静态 IP 地址是 `192.168.0.100`
 
 需要先确认是谁在管理网络。
 
@@ -81,8 +82,49 @@ sudo chmod 600 /etc/netplan/01-netcfg.yaml # 修改权限
 sudo netplan apply
 ```
 
+### systemd-networkd
+
+[systemd.network(5) - freedesktop](https://www.freedesktop.org/software/systemd/man/latest/systemd.network.html)
+
+> 所有 .network 主配置文件集中合并后按字典序处理。第一个匹配某接口的 .network 文件生效，之后匹配的文件全部忽略。
+> 
+> > network 文件包含一个 [Match] 节，用于确定某个网络文件是否可以应用于给定接口；还包含一个 [Network] 节，用于指定该接口应如何配置。对于给定接口，按字母数字顺序第一个匹配的网络文件会被应用，之后的所有文件都会被忽略，即使它们也同样匹配。
+> 
+> drop-in 目录里的 .conf 文件按字典序合并，并且在主文件解析完之后再解析。后解析的同名配置项会覆盖先解析的值
+
+1. 条件
+
+```console
+# systemctl status systemd-networkd
+systemd-networkd.service - Network Configuration
+Active: active (running) since ...
+```
+
+2. 创建配置文件
+
+```console
+# ls -lah /etc/systemd/network  # 查看已有配置文件
+# vim /etc/systemd/network/eth0.network  # 创建或编辑配置文件
+```
+
+```ini
+[Match]
+Name=eth0
+
+[Network]
+Address=192.168.1.100/24
+Gateway=192.168.1.1
+DNS=1.1.1.1
+```
+
+3. 应用配置
+
+```console
+# networkctl reload
+```
+
 ### 其它方法
-- systemd-networkd
+<!-- - systemd-networkd 已写 -->
 - nmcli
 
 ## 网桥

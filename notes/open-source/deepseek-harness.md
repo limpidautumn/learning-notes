@@ -60,7 +60,7 @@ NO_PROXY=internal.example.com
 
 - dshmarket - [GitHub](https://github.com/dsh-market/dsh-market) | [npm](https://www.npmjs.com/package/dshmarket) | [dshmarket](https://dshmarket.com/)
 - dsh-context - [GitHub](https://github.com/bowenliang123/dsh-context) | [npm](https://www.npmjs.com/package/dsh-context)
-- dsh-archive-manager
+- @michengai/dsh-archive-manager - [GitHub](https://github.com/MichengAI/dsh-archive-manager) | [npm](https://www.npmjs.com/package/@michengai/dsh-archive-manager)
 - dsh-whale-widget - [GitHub](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget) | [npm](https://www.npmjs.com/package/dsh-whale-widget)
 - ~~dsh-openrouter-providers - [GitHub](https://github.com/MoRanYue/dsh-openrouter-providers) | [npm](https://www.npmjs.com/package/dsh-openrouter-providers)~~
 
@@ -70,4 +70,11 @@ NO_PROXY=internal.example.com
 ```bash
 DEEPSEEK_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 curl -fsS -H "Authorization: Bearer $DEEPSEEK_API_KEY" https://api.deepseek.com/models
+```
+
+### 常用工具
+
+```bash
+# Poppler 工具集, 含 pdftotext
+sudo apt depends poppler-utils
 ```
