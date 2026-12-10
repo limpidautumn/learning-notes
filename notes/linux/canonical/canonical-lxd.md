@@ -43,7 +43,7 @@ getent group lxd | grep -qwF "$USER" || sudo usermod -aG lxd "$USER"
 
 需要纳入考虑的几点：
 1. UI 界面需要 “expose to network”。
-2. 存储池: 单机推荐 ZFS，但是吃很多 RAM；Btrfs 仅容器，VM 不推荐。池可以扩，不可以缩。loop 文件开销稍大。
+2. 存储池：单机推荐 ZFS (见 [OpenZFS 笔记](../../open-source/openzfs.md))，但是吃很多 RAM；Btrfs 仅容器，VM 不推荐 (见 [Btrfs - Canonical](https://canonical.com/lxd/docs/latest/reference/storage_btrfs/))。池可以扩，不可以缩。loop 文件开销大。
 
 ```bash
 lxd init

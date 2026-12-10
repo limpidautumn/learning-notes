@@ -72,6 +72,21 @@ DEEPSEEK_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 curl -fsS -H "Authorization: Bearer $DEEPSEEK_API_KEY" https://api.deepseek.com/models
 ```
 
+### llm-deepseek-api-key 日志刷屏
+
+```text
+[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+```
+
+在 `~/.dsh/profiles/web/cordis.patch.yml` 文件末尾追加配置:
+
+```yaml
+- id: llm-deepseek-api-key
+  name: "@deepseek-ai/dsh-llm-deepseek-api-key"
+  config:
+    modelsMaxAgeMs: 86400000
+```
+
 ### 常用工具
 
 ```bash

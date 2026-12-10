@@ -127,6 +127,8 @@ DNS=1.1.1.1
 <!-- - systemd-networkd 已写 -->
 - nmcli
 
+<!--
+
 ## 网桥
 ### 终端命令（未验证）
 假设 `eno1` 为原网卡，DHCP。将其作为桥端口，使用 `nmcli` 创建网桥 `br0`。
@@ -156,6 +158,8 @@ sudo nmcli con delete "Wired connection 1"
 
 ### 图形化界面 (KDE Plasma)
 TODO.
+
+-->
 
 ## iptables
 
