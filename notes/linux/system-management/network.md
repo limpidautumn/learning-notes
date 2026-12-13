@@ -161,6 +161,19 @@ TODO.
 
 -->
 
+## IPv6
+
+### 开启 IPv6 转发
+
+开启所有网络接口的 IPv6 转发：
+
+```console
+# sysctl -n net.ipv6.conf.all.forwarding  # 查看 IPv6 转发状态
+0
+# echo 'net.ipv6.conf.all.forwarding=1' | tee /etc/sysctl.d/99-ipv6-forward.conf >/dev/null
+# sysctl --system  # 应用配置
+```
+
 ## iptables
 
 [iptables project - netfilter](https://www.netfilter.org/projects/iptables/index.html)

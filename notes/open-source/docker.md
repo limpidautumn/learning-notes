@@ -178,6 +178,34 @@ docker builder prune -a # 清理构建缓存
 
 [getarcaneapp/arcane](https://github.com/getarcaneapp/arcane) | [Arcane](https://getarcane.app/)
 
+## 网络: IPv6
+
+先确保宿主机开启了 IPv6 转发。
+
+随机一个 ULA/64 网段：
+
+```console
+$ R=$(openssl rand -hex 7); echo "fd${R:0:2}:${R:2:4}:${R:6:4}:${R:10:4}::/64"
+fd01:2345:6789:abcd::/64
+```
+
+在 `/etc/docker/daemon.json` 中添加配置：
+
+```json
+{
+  "ipv6": true,
+  "fixed-cidr-v6": "fd01:2345:6789:abcd::/64"
+}
+```
+
+校验 json 并重启：
+
+```console
+# python3 -m json.tool /etc/docker/daemon.json >/dev/null && echo OK
+OK
+# systemctl restart docker
+```
+
 ## 示例
 ### node 应用沙盒
 ```bash
