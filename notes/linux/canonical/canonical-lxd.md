@@ -137,13 +137,138 @@ lxc config unset core.proxy_https  # 取消配置
 > 
 > 直接在 `core.proxy_http` / `core.proxy_https` 配置 `socks5://` 形式的地址即可。
 
-## 使用
+## 容器使用
 
 绝大部分操作都能在 Web UI 中完成。
 
+### exec
+
+在实例中执行命令
+
 ```bash
-lxc exec <instance> -- <command line>  # 在实例中执行命令
-lxc shell <instance>  # interactive
+lxc exec <instance> -- <command>
+
+# 示例
+lxc exec <instance> -- su -  # 登陆 root 账户
+lxc exec <instance> -- su - <user>  # 登陆特定账户
+```
+
+### GUI 窗口
+
+主要参考: [Use Wayland and Xorg applications - ArchWiki LXD](https://wiki.archlinux.org/title/LXD#Use_Wayland_and_Xorg_applications)
+
+[GUI inside Containers - Linux Containers](https://discuss.linuxcontainers.org/t/overview-gui-inside-containers/8767)
+
+[Devices > Type: proxy - Canonical LXD](https://canonical.com/lxd/docs/default/reference/devices_proxy/)
+
+以转发 Wayland 窗口为例。为了最大的兼容性，下面的流程会稍显繁琐。
+
+<!-- ```bash
+# 添加 proxy 设备:
+lxc config device add <instance_name> <device_name> proxy listen=<type>:<addr>:<port> connect=<type>:<addr>:<port> bind=<host/instance_name>
+``` -->
+
+**1. 创建 Wayland socket**
+
+使用 proxy 设备，在容器内放一个 socket，连接到宿主机 Wayland 服务。
+
+假设宿主机用户 uid 为 1000，宿主机 Wayland 服务器位于 `/run/user/1000/wayland-0`；容器内用户 uid 为 1000。
+
+```bash
+lxc exec <instance_name> -- mkdir -p /mnt/wayland1
+lxc config device add <instalce_name> wayland1 proxy bind=instance listen=unix:/mnt/wayland1/wayland-0 mode=0777 connect=unix:/run/user/1000/wayland-0 security.uid=1000 security.gid=1000
+```
+
+参数解释：
+- listen: 容器内 fork 出的 socket 文件路径
+- uid/gid: 控制容器内 socket 文件属主
+- mode: 控制容器内 socket 文件权限
+- connect: 连接到宿主的 socket 路径
+- security.uid/gid: 控制连接宿主 socket 的进程身份
+
+**2. 链接到 XDG_RUNTIME_DIR**
+
+<details>
+<summary>方法一：容器启动时创建软链接</summary><p></p>
+
+写一个 systemd 服务：容器启动时，创建软链接到 socket 文件。
+
+写容器内的 `/etc/systemd/system/lxd-wayland-link.service`：
+
+```ini
+[Unit]
+Description=Wayland socket link
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/install -d -m 0700 -o 1000 -g 1000 /run/user/1000
+ExecStart=/usr/bin/ln -sfn /mnt/wayland1/wayland-0 /run/user/1000/wayland-0
+
+[Install]
+WantedBy=multi-user.target
+```
+
+应用：
+
+```console
+user@host:~$ lxc exec <instance> -- su -
+root@container:~# systemctl daemon-reload
+root@container:~# systemctl enable --now lxd-wayland-link.service
+```
+
+</details><p></p>
+
+方法一的弊端在于，systemd-logind 会将 `/run/user/1000` 做成一个独立 tmpfs，由 `user-runtime-dir@1000.service` 负责管理；用户会话结束后，整个目录会被移除。故推荐方法二。
+
+<details>
+<summary>方法二：建立用户会话时创建软链接</summary><p></p>
+
+```console
+lxc exec <instance> -- su -
+root@container:~# mkdir -p /etc/systemd/system/user-runtime-dir@.service.d
+root@container:~# cat > /etc/systemd/system/user-runtime-dir@.service.d/wayland-link.conf <<'EOF'
+[Service]
+ExecStartPost=-/usr/bin/ln -sfn /mnt/wayland1/wayland-0 /run/user/%i/wayland-0
+EOF
+root@container:~# systemctl daemon-reload
+```
+
+Note: 忽略失败, 作为 drop-in 加入 user-runtime-dir@.service
+
+```ini
+# /etc/systemd/system/user-runtime-dir@.service.d/wayland-link.conf
+[Service]
+ExecStartPost=-/usr/bin/ln -sfn /mnt/wayland1/wayland-0 /run/user/%i/wayland-0
+```
+
+</details><p></p>
+
+方法二的弊端在于，没有用户会话就没有软链接。因此，直接使用 lxc exec 运行应用程序会受阻。
+
+**3. Wayland 环境变量持久化**
+
+可以写进 `~/.profile`，登陆时执行，但是直接 lxc exec 不会注入；也可以写进 instance options 中的 `environment.*`，exec 时执行，但是登陆后会清空。根据应用场景选择合适的即可，这里以 `~/.profile` 为例：
+
+```console
+user@host:~$ lxc exec <instance> -- su - <user>
+user@container:~$ echo "export XDG_RUNTIME_DIR=/run/user/1000" >> ~/.profile
+user@container:~$ echo "export WAYLAND_DISPLAY=wayland-0" >> ~/.profile
+user@container:~$ echo "export QT_QPA_PLATFORM=wayland" >> ~/.profile
+```
+
+**4. 运行 GUI 应用程序**
+
+```console
+user@host:~$ lxc exec <instance> -- su - <user>
+user@container:~$ firefox
+```
+
+中文显示成豆腐块，需要字体：
+
+```console
+root@container:~$ apt install fonts-noto-cjk
 ```
 
 ## 杂项
@@ -174,9 +299,3 @@ zpool online -e <zpool> /dev/vg/lxdpool
 zpool list <zpool>
 lxc storage info <pool>
 ```
-
-**LXD 守护进程 SOCKS5 代理**
-
-镜像内容是 LXD 守护进程下载的。
-
-文档里没写，但是原生支持 SOCKS5 代理。

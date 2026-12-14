@@ -196,6 +196,18 @@ root@proxy-e7b79d02:~#
 
 ### 前置条件
 
+#### 安装依赖
+
+- nftables: 提供 nft 命令，用于加载路由规则。
+- gost: 用于透明 TCP 代理。需要根据架构选择合适的预编译二进制文件。
+
+```console
+# apt update && apt install nftables curl
+# curl -fsSL -o /tmp/gost.tar.gz https://github.com/go-gost/gost/releases/download/v3.3.3/gost_3.3.3_linux_amd64v3.tar.gz
+# tar -xzf /tmp/gost.tar.gz -C /usr/local/bin gost
+# gost -V  # 验证
+```
+
 #### 检查网络状态
 
 ```console
@@ -275,18 +287,6 @@ net.ipv4.ip_forward = 0
 ```
 
 </details><p></p>
-
-### 安装依赖
-
-- nftables: 提供 nft 命令，用于加载路由规则。
-- gost: 用于透明 TCP 代理。需要根据架构选择合适的预编译二进制文件。
-
-```console
-# apt update && apt install nftables curl
-# curl -fsSL -o /tmp/gost.tar.gz https://github.com/go-gost/gost/releases/download/v3.3.3/gost_3.3.3_linux_amd64v3.tar.gz
-# tar -xzf /tmp/gost.tar.gz -C /usr/local/bin gost
-# gost -V  # 验证
-```
 
 ### 准备文件
 
