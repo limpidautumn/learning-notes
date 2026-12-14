@@ -180,6 +180,8 @@ docker builder prune -a # 清理构建缓存
 
 ## 网络: IPv6
 
+为 Docker 的默认 bridge 网络启用 IPv6。
+
 先确保宿主机开启了 IPv6 转发。
 
 随机一个 ULA/64 网段：
