@@ -174,6 +174,24 @@ TODO.
 # sysctl --system  # 应用配置
 ```
 
+## DNS
+
+安装 BIND 工具包:
+
+```bash
+sudo apt update && sudo apt install -y bind9-dnsutils  # Debian / Ubuntu
+sudo dnf install -y bind-utils  # RHEL / Fedora / ...
+```
+
+解析 DNS:
+
+```bash
+dig example.com
+dig example.com A +short  # 查询 A 记录 (IPv4)
+dig example.com AAAA +short  # 查询 AAAA 记录 (IPv6)
+getent hosts example.com  # 遵循 NSS 配置，更接近应用程序的解析行为
+```
+
 ## iptables
 
 [iptables project - netfilter](https://www.netfilter.org/projects/iptables/index.html)
