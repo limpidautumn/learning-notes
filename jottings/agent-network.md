@@ -78,15 +78,7 @@ proxy 容器的 gost 进程：提供透明代理入口，交由本机 SOCKS5 代
 
 > 域名实际由 agent 容器内的 DoT 解析，查询经远端出公网。这里是防御性措施，避免代理客户端在本地解析域名。
 
-<details>
-<summary>检查 ATYP=DOMAINNAME 支持情况</summary><p></p>
-
-```console
-$ python3 -c 'import socket,sys;d=sys.argv[1].encode();s=socket.create_connection((sys.argv[3],int(sys.argv[4])));s.sendall(b"\5\1\0");assert s.recv(2)==b"\5\0";s.sendall(b"\5\1\0\3"+bytes([len(d)])+d+int(sys.argv[2]).to_bytes(2,"big"));print(s.recv(2)[1])' example.com 80 127.0.0.1 7890
-0
-```
-
-</details><p></p>
+检查 ATYP=DOMAINNAME 支持情况：见 [SOCKS5](./socks5.md)。
 
 宿主机安装 Canonical LXD 或 Incus。下文以 Canonical LXD 为例。对于 CLI 命令，Incus 完全兼容，只需将所有 `lxc` 命令替换为 `incus` 即可。
 
@@ -665,16 +657,6 @@ TODO.
 
 前置条件：SOCKS5 服务端支持 UDP ASSOCIATE，且代理客户端转发。
 
-<details>
-<summary>检查 UDP ASSOCIATE 支持情况</summary><p></p>
-
-假设 SOCKS5 客户端运行在 127.0.0.1:7890。
-
-```console
-$ python3 -c 'import socket,sys;s=socket.create_connection((sys.argv[1],int(sys.argv[2])));s.sendall(b"\5\1\0");assert s.recv(2)==b"\5\0";s.sendall(b"\5\3\0\1"+b"\0"*6);print(s.recv(2)[1])' 127.0.0.1 7890
-0
-```
-
-</details><p></p>
+检查 UDP ASSOCIATE 支持情况：见 [SOCKS5](./socks5.md)。
 
 TODO.

@@ -362,3 +362,15 @@ sudo zfs destroy <filesystem>|<volume>@%snap3
 # 删除书签
 sudo zfs destroy <filesystem>|<volume>@<bookmark>
 ```
+
+### 命令: zfs-rename
+
+[zfs-rename.8 - OpenZFS](https://openzfs.github.io/openzfs-docs/man/master/8/zfs-rename.8.html)
+
+```bash
+# 重命名数据集
+sudo zfs rename <filesystem>|<volume>|<snapshot> <filesystem>|<volume>|<snapshot>
+
+# 递归重命名快照
+sudo zfs rename -r <snapshot> <snapshot>
+```

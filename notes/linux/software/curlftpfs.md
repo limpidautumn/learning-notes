@@ -1,6 +1,6 @@
 # curlftpfs
 
-提示：FTP 是明文协议，生产环境请使用 SFTP。
+提示：FTP 是明文协议，生产环境请使用 FTPS 或 SFTP。
 
 ## 安装
 
